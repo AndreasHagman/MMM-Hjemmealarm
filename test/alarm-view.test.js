@@ -20,7 +20,8 @@ test("formatSeconds", () => {
 
 test("av: diskret i hjørnet, ingen overlay", () => {
 	const v = computeView({ state: "disarmed", attributes: {}, lastChanged: sec }, "", true, NOW, NOW);
-	assert.strictEqual(v.corner.text, "🔓 Alarm av");
+	assert.strictEqual(v.corner.text, "Alarm av");
+	assert.strictEqual(v.corner.icon, "lock-open");
 	assert.strictEqual(v.overlay, null);
 });
 
@@ -61,6 +62,6 @@ test("triggered: rødt varsel med dør", () => {
 test("mistet kontakt over 30 s gir advarsel, under 30 s beholder sist kjente", () => {
 	const alarm = { state: "armed_away", attributes: {}, lastChanged: sec };
 	assert.strictEqual(computeView(alarm, "", false, NOW - 31000, NOW).corner.cls, "hja-warn");
-	assert.strictEqual(computeView(alarm, "", false, NOW - 5000, NOW).corner.text, "🔒 Alarm på");
+	assert.strictEqual(computeView(alarm, "", false, NOW - 5000, NOW).corner.text, "Alarm på");
 	assert.strictEqual(computeView(null, "", false, 0, NOW).corner.cls, "hja-warn");
 });

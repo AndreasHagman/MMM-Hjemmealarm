@@ -76,3 +76,7 @@
 	0% { background: #000; }
 	100% { background: #500; }
 }
+
+.hja-corner .hja-icon {
+	margin-right: 0.4em;
+}

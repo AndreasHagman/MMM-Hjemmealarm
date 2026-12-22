@@ -37,7 +37,7 @@
 	 * @param {number} lastContactMs  sist vi hørte fra HA
 	 * @param {number} nowMs
 	 * @param {object} cfg  modulens config (overstyrer DEFAULTS)
-	 * @returns {{corner: {text, cls}, overlay: null | {cls, title, subtitle, countdown}}}
+	 * @returns {{corner: {text, icon, cls}, overlay: null | {cls, title, subtitle, countdown}}}
 	 */
 	function computeView (alarm, kilde, connected, lastContactMs, nowMs, cfg) {
 		const c = Object.assign({}, DEFAULTS, cfg || {});
@@ -47,7 +47,7 @@
 
 		if (!alarm || stale || alarm.state === "unavailable" || alarm.state === "unknown") {
 			return {
-				corner: { text: "⚠ Ingen kontakt med alarmen", cls: "hja-warn" },
+				corner: { text: "Ingen kontakt med alarmen", icon: "triangle-exclamation", cls: "hja-warn" },
 				overlay: null
 			};
 		}
@@ -58,18 +58,18 @@
 
 		switch (st) {
 			case "disarmed":
-				return { corner: { text: "🔓 Alarm av", cls: "hja-dim" }, overlay: null };
+				return { corner: { text: "Alarm av", icon: "lock-open", cls: "hja-dim" }, overlay: null };
 			case "armed_away":
-				return { corner: { text: "🔒 Alarm på", cls: "hja-on" }, overlay: null };
+				return { corner: { text: "Alarm på", icon: "lock", cls: "hja-on" }, overlay: null };
 			case "armed_night":
-				return { corner: { text: "🌙 Nattalarm på", cls: "hja-on" }, overlay: null };
+				return { corner: { text: "Nattalarm på", icon: "moon", cls: "hja-on" }, overlay: null };
 			case "armed_home":
-				return { corner: { text: "🏠 Hjemmealarm på", cls: "hja-on" }, overlay: null };
+				return { corner: { text: "Hjemmealarm på", icon: "house", cls: "hja-on" }, overlay: null };
 			case "arming": {
 				const next = a.next_state || "armed_away";
 				const night = next === "armed_night";
 				return {
-					corner: { text: night ? "🌙 Nattalarm aktiveres" : "🔒 Alarm aktiveres", cls: "hja-on" },
+					corner: { text: night ? "Nattalarm aktiveres" : "Alarm aktiveres", icon: night ? "moon" : "lock", cls: "hja-on" },
 					overlay: {
 						cls: "hja-arming",
 						title: night ? "Nattalarm aktiveres" : "Alarmen aktiveres",
@@ -81,7 +81,7 @@
 			case "pending": {
 				const prev = a.previous_state || "armed_away";
 				return {
-					corner: { text: "⚠ Alarm om litt", cls: "hja-alert" },
+					corner: { text: "Alarm om litt", icon: "triangle-exclamation", cls: "hja-alert" },
 					overlay: {
 						cls: "hja-pending",
 						title: `${dor} åpnet`,
@@ -92,7 +92,7 @@
 			}
 			case "triggered":
 				return {
-					corner: { text: "🚨 ALARM", cls: "hja-alert" },
+					corner: { text: "ALARM", icon: "bell", cls: "hja-alert" },
 					overlay: {
 						cls: "hja-triggered",
 						title: "ALARMEN GÅR",
@@ -101,7 +101,7 @@
 					}
 				};
 			default:
-				return { corner: { text: `Alarm: ${st}`, cls: "hja-dim" }, overlay: null };
+				return { corner: { text: `Alarm: ${st}`, icon: "shield-halved", cls: "hja-dim" }, overlay: null };
 		}
 	}
 

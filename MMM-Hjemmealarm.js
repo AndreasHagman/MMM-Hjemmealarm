@@ -23,7 +23,7 @@ Module.register("MMM-Hjemmealarm", {
 	},
 
 	getStyles () {
-		return [this.file("MMM-Hjemmealarm.css")];
+		return ["font-awesome.css", this.file("MMM-Hjemmealarm.css")];
 	},
 
 	start () {
@@ -50,7 +50,7 @@ Module.register("MMM-Hjemmealarm", {
 	render () {
 		if (this.payload.connected) this.lastContact = Date.now();
 		const v = this.view();
-		const cornerKey = `${v.corner.cls}|${v.corner.text}`;
+		const cornerKey = `${v.corner.cls}|${v.corner.icon}|${v.corner.text}`;
 		if (cornerKey !== this.lastCorner) {
 			this.lastCorner = cornerKey;
 			this.updateDom(0);
@@ -62,7 +62,13 @@ Module.register("MMM-Hjemmealarm", {
 		const v = this.view();
 		const el = document.createElement("div");
 		el.className = `hja-corner ${v.corner.cls}`;
-		el.textContent = v.corner.text;
+		// Font Awesome følger med MagicMirror. Emoji vises som firkanter på Pi-en (mangler emoji-font).
+		if (v.corner.icon) {
+			const i = document.createElement("i");
+			i.className = `fa-solid fa-${v.corner.icon} hja-icon`;
+			el.appendChild(i);
+		}
+		el.appendChild(document.createTextNode(v.corner.text));
 		return el;
 	},
 
