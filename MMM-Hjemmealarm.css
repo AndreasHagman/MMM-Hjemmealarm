@@ -32,7 +32,7 @@
 }
 
 .hja-count {
-	font-size: 24vh;
+	font-size: min(24vh, 45vw);
 	font-weight: 200;
 	line-height: 1.1;
 	font-variant-numeric: tabular-nums;
@@ -40,6 +40,7 @@
 }
 
 .hja-sub {
+	white-space: pre-line;
 	font-size: 4vh;
 	color: #aaa;
 }
@@ -56,7 +57,8 @@
 }
 
 .hja-triggered .hja-title {
-	font-size: 14vh;
+	font-size: min(14vh, 13vw);
+	white-space: nowrap;
 	font-weight: 700;
 	color: #ff3b30;
 }

@@ -22,6 +22,14 @@
 		return m > 0 ? `${m}:${String(r).padStart(2, "0")}` : String(r);
 	}
 
+	// «Dørsensor kjøkkendør» → «Kjøkkendør». Tom eller ukjent → «En dør».
+	function doorName (kilde) {
+		let s = (kilde && kilde !== "unknown" && kilde !== "unavailable" && kilde.trim()) || "";
+		s = s.replace(/^(dørsensor|dorsensor|sensor)\s+/i, "");
+		if (!s) return "En dør";
+		return s.charAt(0).toUpperCase() + s.slice(1);
+	}
+
 	/**
 	 * @param {object} alarm  { state, attributes, lastChanged (sek, epoch) } eller null
 	 * @param {string} kilde  input_text.alarm_kilde (dørnavn), kan være tom
@@ -46,7 +54,7 @@
 
 		const st = alarm.state;
 		const a = alarm.attributes || {};
-		const dor = (kilde && kilde !== "unknown" && kilde.trim()) || "En dør";
+		const dor = doorName(kilde);
 
 		switch (st) {
 			case "disarmed":
@@ -88,7 +96,7 @@
 					overlay: {
 						cls: "hja-triggered",
 						title: "ALARMEN GÅR",
-						subtitle: `${dor} ble åpnet · ${c.disarmHint}`,
+						subtitle: `${dor} ble åpnet\n${c.disarmHint}`,
 						countdown: ""
 					}
 				};
@@ -97,7 +105,7 @@
 		}
 	}
 
-	const api = { computeView, remaining, formatSeconds, DEFAULTS };
+	const api = { computeView, remaining, formatSeconds, doorName, DEFAULTS };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	else root.HjemmealarmView = api;
 })(typeof window !== "undefined" ? window : globalThis);

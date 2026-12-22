@@ -39,15 +39,23 @@ test("arming natt: 10 s", () => {
 
 test("pending: dørnavn og 30 s nedtelling", () => {
 	const v = computeView({ state: "pending", attributes: { previous_state: "armed_night" }, lastChanged: sec - 5 }, "Dørsensor kjøkkendør", true, NOW, NOW);
-	assert.strictEqual(v.overlay.title, "Dørsensor kjøkkendør åpnet");
+	assert.strictEqual(v.overlay.title, "Kjøkkendør åpnet");
 	assert.strictEqual(v.overlay.countdown, "25");
 	assert.strictEqual(v.overlay.cls, "hja-pending");
+});
+
+test("doorName rydder sensornavnet", () => {
+	const { doorName } = require("../alarm-view");
+	assert.strictEqual(doorName("Dørsensor kjøkkendør"), "Kjøkkendør");
+	assert.strictEqual(doorName("Garasjeport"), "Garasjeport");
+	assert.strictEqual(doorName(""), "En dør");
+	assert.strictEqual(doorName("unknown"), "En dør");
 });
 
 test("triggered: rødt varsel med dør", () => {
 	const v = computeView({ state: "triggered", attributes: {}, lastChanged: sec }, "Dørsensor hoveddør", true, NOW, NOW);
 	assert.strictEqual(v.overlay.cls, "hja-triggered");
-	assert.match(v.overlay.subtitle, /hoveddør/);
+	assert.match(v.overlay.subtitle, /Hoveddør ble åpnet/);
 });
 
 test("mistet kontakt over 30 s gir advarsel, under 30 s beholder sist kjente", () => {
