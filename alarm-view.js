@@ -1,0 +1,103 @@
+/* Ren logikk: fra HA-tilstand til det speilet skal vise. Brukes både i nettleseren og i testene. */
+(function (root) {
+	"use strict";
+
+	const DEFAULTS = {
+		armingTimes: { armed_away: 60, armed_night: 10 },
+		delayTimes: { armed_away: 30, armed_night: 30 },
+		disarmHint: "Trykk av-knappen på BILRESA",
+		staleAfterSeconds: 30
+	};
+
+	function remaining (lastChangedSec, totalSec, nowMs) {
+		if (typeof lastChangedSec !== "number" || typeof totalSec !== "number") return null;
+		const left = Math.ceil(lastChangedSec + totalSec - nowMs / 1000);
+		return Math.max(0, Math.min(totalSec, left));
+	}
+
+	function formatSeconds (s) {
+		if (s === null || s === undefined) return "";
+		const m = Math.floor(s / 60);
+		const r = s % 60;
+		return m > 0 ? `${m}:${String(r).padStart(2, "0")}` : String(r);
+	}
+
+	/**
+	 * @param {object} alarm  { state, attributes, lastChanged (sek, epoch) } eller null
+	 * @param {string} kilde  input_text.alarm_kilde (dørnavn), kan være tom
+	 * @param {boolean} connected  har node_helper kontakt med HA
+	 * @param {number} lastContactMs  sist vi hørte fra HA
+	 * @param {number} nowMs
+	 * @param {object} cfg  modulens config (overstyrer DEFAULTS)
+	 * @returns {{corner: {text, cls}, overlay: null | {cls, title, subtitle, countdown}}}
+	 */
+	function computeView (alarm, kilde, connected, lastContactMs, nowMs, cfg) {
+		const c = Object.assign({}, DEFAULTS, cfg || {});
+		const armingTimes = Object.assign({}, DEFAULTS.armingTimes, c.armingTimes);
+		const delayTimes = Object.assign({}, DEFAULTS.delayTimes, c.delayTimes);
+		const stale = !connected && (nowMs - (lastContactMs || 0)) / 1000 > c.staleAfterSeconds;
+
+		if (!alarm || stale || alarm.state === "unavailable" || alarm.state === "unknown") {
+			return {
+				corner: { text: "⚠ Ingen kontakt med alarmen", cls: "hja-warn" },
+				overlay: null
+			};
+		}
+
+		const st = alarm.state;
+		const a = alarm.attributes || {};
+		const dor = (kilde && kilde !== "unknown" && kilde.trim()) || "En dør";
+
+		switch (st) {
+			case "disarmed":
+				return { corner: { text: "🔓 Alarm av", cls: "hja-dim" }, overlay: null };
+			case "armed_away":
+				return { corner: { text: "🔒 Alarm på", cls: "hja-on" }, overlay: null };
+			case "armed_night":
+				return { corner: { text: "🌙 Nattalarm på", cls: "hja-on" }, overlay: null };
+			case "armed_home":
+				return { corner: { text: "🏠 Hjemmealarm på", cls: "hja-on" }, overlay: null };
+			case "arming": {
+				const next = a.next_state || "armed_away";
+				const night = next === "armed_night";
+				return {
+					corner: { text: night ? "🌙 Nattalarm aktiveres" : "🔒 Alarm aktiveres", cls: "hja-on" },
+					overlay: {
+						cls: "hja-arming",
+						title: night ? "Nattalarm aktiveres" : "Alarmen aktiveres",
+						subtitle: night ? "God natt" : "Forlat hjemmet",
+						countdown: formatSeconds(remaining(alarm.lastChanged, armingTimes[next] ?? 60, nowMs))
+					}
+				};
+			}
+			case "pending": {
+				const prev = a.previous_state || "armed_away";
+				return {
+					corner: { text: "⚠ Alarm om litt", cls: "hja-alert" },
+					overlay: {
+						cls: "hja-pending",
+						title: `${dor} åpnet`,
+						subtitle: `Slå av alarmen – ${c.disarmHint.charAt(0).toLowerCase()}${c.disarmHint.slice(1)}`,
+						countdown: formatSeconds(remaining(alarm.lastChanged, delayTimes[prev] ?? 30, nowMs))
+					}
+				};
+			}
+			case "triggered":
+				return {
+					corner: { text: "🚨 ALARM", cls: "hja-alert" },
+					overlay: {
+						cls: "hja-triggered",
+						title: "ALARMEN GÅR",
+						subtitle: `${dor} ble åpnet · ${c.disarmHint}`,
+						countdown: ""
+					}
+				};
+			default:
+				return { corner: { text: `Alarm: ${st}`, cls: "hja-dim" }, overlay: null };
+		}
+	}
+
+	const api = { computeView, remaining, formatSeconds, DEFAULTS };
+	if (typeof module !== "undefined" && module.exports) module.exports = api;
+	else root.HjemmealarmView = api;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,15 @@
+{
+	"name": "mmm-hjemmealarm",
+	"version": "0.1.0",
+	"description": "Viser hjemmealarmen fra Home Assistant på MagicMirror: status, nedtellinger og alarmvarsel",
+	"author": "Andreas Hagman",
+	"license": "MIT",
+	"main": "MMM-Hjemmealarm.js",
+	"scripts": {
+		"test": "node --test test/alarm-view.test.js"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"keywords": ["magicmirror", "home-assistant", "alarm"]
+}
