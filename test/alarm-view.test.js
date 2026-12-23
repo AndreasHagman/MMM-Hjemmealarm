@@ -65,3 +65,17 @@ test("mistet kontakt over 30 s gir advarsel, under 30 s beholder sist kjente", (
 	assert.strictEqual(computeView(alarm, "", false, NOW - 5000, NOW).corner.text, "Alarm på");
 	assert.strictEqual(computeView(null, "", false, 0, NOW).corner.cls, "hja-warn");
 });
+
+test("disarmFlash: bare ved overgang til disarmed fra en på-tilstand", () => {
+	const { disarmFlash } = require("../alarm-view.js");
+	assert.strictEqual(disarmFlash(null, "disarmed"), null);
+	assert.strictEqual(disarmFlash("disarmed", "disarmed"), null);
+	assert.strictEqual(disarmFlash("unavailable", "disarmed"), null);
+	assert.strictEqual(disarmFlash("armed_night", "armed_night"), null);
+	assert.strictEqual(disarmFlash("armed_night", "disarmed").subtitle, "Nattalarmen er slått av");
+	assert.strictEqual(disarmFlash("armed_away", "disarmed").subtitle, "Velkommen hjem");
+	assert.strictEqual(disarmFlash("pending", "disarmed", "armed_night").subtitle, "Nattalarmen er slått av");
+	assert.strictEqual(disarmFlash("triggered", "disarmed", "armed_away").subtitle, "Alarmen er stoppet");
+	assert.strictEqual(disarmFlash("arming", "disarmed").subtitle, "Aktiveringen er avbrutt");
+	assert.strictEqual(disarmFlash("armed_away", "disarmed").title, "Alarmen er av");
+});

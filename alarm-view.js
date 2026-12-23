@@ -105,7 +105,28 @@
 		}
 	}
 
-	const api = { computeView, remaining, formatSeconds, doorName, DEFAULTS };
+
+	/**
+	 * Kort grønn bekreftelse på hele skjermen når alarmen slås av.
+	 * Vises bare ved en faktisk overgang til «disarmed», ikke ved oppstart eller ny tilkobling.
+	 * @param {string|null} prevState forrige tilstand som modulen så
+	 * @param {string|null} newState ny tilstand
+	 * @param {string} [prevMode] modusen som var på (armed_away eller armed_night)
+	 * @returns {null | {title, subtitle}}
+	 */
+	function disarmFlash (prevState, newState, prevMode) {
+		if (newState !== "disarmed" || !prevState) return null;
+		if (["disarmed", "unavailable", "unknown"].includes(prevState)) return null;
+		const mode = ["pending", "triggered"].includes(prevState) ? prevMode : prevState;
+		let subtitle = "";
+		if (prevState === "triggered") subtitle = "Alarmen er stoppet";
+		else if (prevState === "arming") subtitle = "Aktiveringen er avbrutt";
+		else if (mode === "armed_night") subtitle = "Nattalarmen er slått av";
+		else subtitle = "Velkommen hjem";
+		return { title: "Alarmen er av", subtitle };
+	}
+
+	const api = { computeView, disarmFlash, remaining, formatSeconds, doorName, DEFAULTS };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	else root.HjemmealarmView = api;
 })(typeof window !== "undefined" ? window : globalThis);

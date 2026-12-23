@@ -80,3 +80,47 @@
 .hja-corner .hja-icon {
 	margin-right: 0.4em;
 }
+
+/* Grønn bekreftelse når alarmen slås av: to blink, så toner den ut. */
+.hja-flash {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	color: #fff;
+	font-family: var(--font-primary, "Roboto Condensed"), sans-serif;
+	background: #0a7d32;
+	animation-name: hja-disarm;
+	animation-timing-function: linear;
+	animation-fill-mode: forwards;
+	pointer-events: none;
+}
+
+.hja-flash .hja-flash-icon {
+	font-size: 22vh;
+	margin-bottom: 3vh;
+}
+
+.hja-flash .hja-title {
+	font-size: min(12vh, 11vw);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.hja-flash .hja-sub {
+	color: #e6ffe9;
+	font-size: 5vh;
+}
+
+@keyframes hja-disarm {
+	0% { background: #0a7d32; opacity: 1; }
+	12% { background: #003d17; }
+	25% { background: #0a7d32; }
+	37% { background: #003d17; }
+	50% { background: #0a7d32; opacity: 1; }
+	100% { background: #0a7d32; opacity: 0; }
+}

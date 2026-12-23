@@ -15,6 +15,7 @@ Module.register("MMM-Hjemmealarm", {
 		delayTimes: { armed_away: 30, armed_night: 30 },
 		disarmHint: "Trykk av-knappen på BILRESA",
 		staleAfterSeconds: 30,
+		disarmFlashSeconds: 4, // grønn bekreftelse på hele skjermen når alarmen slås av (0 = av)
 		reconnectInterval: 10
 	},
 
@@ -30,6 +31,9 @@ Module.register("MMM-Hjemmealarm", {
 		this.payload = { connected: false, alarm: null, kilde: "" };
 		this.lastContact = Date.now(); // gi tilkoblingen litt tid ved oppstart
 		this.overlayEl = null;
+		this.flashEl = null;
+		this.prevState = null;
+		this.prevMode = null;
 		this.lastCorner = "";
 		this.sendSocketNotification("HJA_CONFIG", this.config);
 		this.tick = setInterval(() => this.render(), 1000);
@@ -37,6 +41,14 @@ Module.register("MMM-Hjemmealarm", {
 
 	socketNotificationReceived (notification, payload) {
 		if (notification !== "HJA_STATE") return;
+		const alarm = payload.alarm;
+		if (alarm && alarm.state) {
+			const f = HjemmealarmView.disarmFlash(this.prevState, alarm.state, this.prevMode);
+			if (f && this.config.disarmFlashSeconds > 0) this.showFlash(f);
+			this.prevMode = (alarm.attributes && alarm.attributes.previous_state) || this.prevMode;
+			if (alarm.state.startsWith("armed_")) this.prevMode = alarm.state;
+			this.prevState = alarm.state;
+		}
 		this.payload = payload;
 		if (payload.connected) this.lastContact = Date.now();
 		this.render();
@@ -70,6 +82,24 @@ Module.register("MMM-Hjemmealarm", {
 		}
 		el.appendChild(document.createTextNode(v.corner.text));
 		return el;
+	},
+
+	// Grønt blink over hele skjermen i noen sekunder. Ligger over alt annet og forsvinner av seg selv.
+	showFlash (f) {
+		if (this.flashEl) this.flashEl.remove();
+		clearTimeout(this.flashTimer);
+		const el = document.createElement("div");
+		el.className = "hja-flash";
+		el.style.animationDuration = `${this.config.disarmFlashSeconds}s`;
+		el.innerHTML = "<i class=\"fa-solid fa-lock-open hja-flash-icon\"></i><div class=\"hja-title\"></div><div class=\"hja-sub\"></div>";
+		el.querySelector(".hja-title").textContent = f.title;
+		el.querySelector(".hja-sub").textContent = f.subtitle;
+		document.body.appendChild(el);
+		this.flashEl = el;
+		this.flashTimer = setTimeout(() => {
+			el.remove();
+			if (this.flashEl === el) this.flashEl = null;
+		}, this.config.disarmFlashSeconds * 1000);
 	},
 
 	// Fullskjermlaget ligger direkte i <body>, over alle regionene. De andre modulene skjules ikke.
